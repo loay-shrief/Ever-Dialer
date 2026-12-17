@@ -1,0 +1,51 @@
+name: Build github release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ED_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          ks_dir="$RUNNER_TEMP/keystore"
+          mkdir -p "$ks_dir"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$ks_dir/release.jks"
+          echo "ED_KEYSTORE_PATH=$ks_dir/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build github release APK
+        env:
+          ED_KEYSTORE_PASSWORD: ${{ secrets.ED_KEYSTORE_PASSWORD }}
+          ED_KEY_ALIAS: ${{ secrets.ED_KEY_ALIAS }}
+          ED_KEY_PASSWORD: ${{ secrets.ED_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleGithubRelease --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: everdialer-github-release-apk
+          path: app/build/outputs/apk/github/release/*.apk
+          if-no-files-found: error

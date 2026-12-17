@@ -167,14 +167,6 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
 
     fun executeNoteAction(actionKey: String, note: NoteEntry) {
         when (actionKey) {
-            "share" -> {
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Note: ${note.contactName}")
-                    putExtra(Intent.EXTRA_TEXT, note.content)
-                }
-                context.startActivity(Intent.createChooser(intent, "Share Note"))
-            }
             "delete", "delete_call_log", "delete_contact" -> {
                 noteToDelete = note
                 showDeleteConfirm = true
@@ -416,21 +408,6 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                         color    = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
                     RivoDropdownMenuItem(
-                        text     = "Share",
-                        icon     = Icons.Default.Share,
-                        iconTint = androidx.compose.ui.graphics.Color(0xFF2196F3),
-                        onClick  = {
-                            val note = selectedNote!!
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "Note: ${note.contactName}")
-                                putExtra(Intent.EXTRA_TEXT, note.content)
-                            }
-                            context.startActivity(Intent.createChooser(intent, "Share Note"))
-                            selectedNote = null
-                        }
-                    )
-                    RivoDropdownMenuItem(
                         text          = "Delete",
                         icon          = Icons.Default.Delete,
                         isDestructive = true,
@@ -490,16 +467,6 @@ fun NotesScreen(navController: NavController, navigator: DestinationsNavigator, 
                                         text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Delete")) },
                                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = { showNotesSelectionMenu = false; if (selectedNotes.isNotEmpty()) showNotesDeleteConfirm = true }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Share")) },
-                                        leadingIcon = { Icon(Icons.Default.Share, null) },
-                                        onClick = {
-                                            showNotesSelectionMenu = false
-                                            val text = notes.filter { selectedNotes.contains(it.file.absolutePath) }.joinToString("\n\n") { "${it.contactName}: ${it.content}" }
-                                            val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                                            context.startActivity(Intent.createChooser(intent, "Share Notes"))
-                                        }
                                     )
                                     DropdownMenuItem(
                                         text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Select All")) },

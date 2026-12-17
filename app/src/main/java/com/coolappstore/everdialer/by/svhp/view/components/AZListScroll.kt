@@ -525,14 +525,6 @@ fun ContactListItem(
                     Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
                 }
             }
-            "share", "share_contact" -> {
-                val shareText = if (numToCall.isNotBlank()) "${contact.name}: $numToCall" else contact.name
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, shareText)
-                }
-                context.startActivity(Intent.createChooser(intent, "Share contact"))
-            }
             "toggle_favorite" -> contactsVM.toggleFavorite(contact)
             "block_contact" -> {
                 val number = contact.phoneNumbers.firstOrNull()
@@ -664,9 +656,10 @@ fun ContactListItem(
                 com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
                     prefs,
                     com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CONTACTS,
-                    listOf("select", "call", "view_contact", "edit_contact", "copy_number", "share_contact", "call_chat_via", "send_text", "move_contact", "toggle_favorite", "block_contact", "fake_call", "delete_contact")
+                    listOf("select", "call", "view_contact", "edit_contact", "copy_number", "call_chat_via", "send_text", "move_contact", "toggle_favorite", "block_contact", "fake_call", "delete_contact")
                 ).filter { key ->
                     when (key) {
+                        "share", "share_contact" -> false
                         "call" -> hasNumber
                         "copy_number" -> hasNumber
                         "block_contact" -> hasNumber
@@ -684,7 +677,7 @@ fun ContactListItem(
             ) {
             fun groupOf(key: String) = when (key) {
                 "select" -> 0
-                "call", "view_contact", "edit_contact", "copy_number", "share_contact", "call_chat_via", "send_text" -> 1
+                "call", "view_contact", "edit_contact", "copy_number", "call_chat_via", "send_text" -> 1
                 "move_contact", "toggle_favorite", "block_contact", "fake_call" -> 2
                 "delete_contact" -> 3
                 else -> 1
@@ -828,21 +821,6 @@ fun ContactListItem(
                                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse("sms:$numToSend"))
                                 context.startActivity(intent)
                             }
-                        }
-                    )
-                    "share_contact" -> RivoDropdownMenuItem(
-                        text     = "Share contact",
-                        icon     = Icons.Default.Share,
-                        iconTint = Color(0xFFFF9800),
-                        onClick  = {
-                            showMenu = false
-                            val hideDuplicates = prefs.getBoolean(PreferenceManager.KEY_HIDE_DUPLICATE_NUMBERS_IN_CONTACT, true)
-                            val numbersToShare = if (hideDuplicates) deduplicatePhoneNumbers(contact.phoneNumbers) else contact.phoneNumbers
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, "${contact.name}\n${numbersToShare.joinToString(", ")}")
-                            }
-                            context.startActivity(Intent.createChooser(intent, "Share contact"))
                         }
                     )
                     "toggle_favorite" -> RivoDropdownMenuItem(

@@ -21,7 +21,7 @@ object AppFeatures {
     val isCallRecorderAvailable: Boolean = true
     val isNetworkSwitchAvailable: Boolean = true
     val isVolumeDndAvailable: Boolean = true
-    val isUpdaterAvailable: Boolean = true
+    val isUpdaterAvailable: Boolean = false
     val showAndroid14WelcomeDialog: Boolean = true
     val installedBuildName: String = "GitHub"
     val isFdroidOrPlay: Boolean = false

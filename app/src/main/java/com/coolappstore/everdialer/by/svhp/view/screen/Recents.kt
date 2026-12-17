@@ -632,16 +632,6 @@ fun RecentScreen(navController: NavController, navigator: DestinationsNavigator)
                                         onClick = { showSelectionMenuOuter = false; if (selectedLogs.isNotEmpty()) showSelectionDeleteConfirm = true }
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Share")) },
-                                        leadingIcon = { Icon(Icons.Default.Share, null) },
-                                        onClick = {
-                                            showSelectionMenuOuter = false
-                                            val text = selectedLogs.joinToString("\n") { it.split("|").firstOrNull() ?: it }
-                                            val intent = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
-                                            context.startActivity(Intent.createChooser(intent, "Share call logs"))
-                                        }
-                                    )
-                                    DropdownMenuItem(
                                         text = { Text(com.coolappstore.everdialer.by.svhp.controller.util.tr("Deselect All")) },
                                         leadingIcon = { Icon(Icons.Default.Close, null) },
                                         onClick = { showSelectionMenuOuter = false; selectedLogs = emptySet() }

@@ -25,33 +25,7 @@ data class ReleaseInfo(
     val apkUrl: String?
 )
 
-suspend fun fetchLatestRelease(apiUrl: String): ReleaseInfo? = withContext(Dispatchers.IO) {
-    try {
-        val connection = URL(apiUrl).openConnection() as HttpURLConnection
-        connection.apply {
-            requestMethod = "GET"
-            setRequestProperty("Accept", "application/vnd.github+json")
-            connectTimeout = 10_000
-            readTimeout    = 10_000
-        }
-        if (connection.responseCode != 200) return@withContext null
-        val body = connection.inputStream.bufferedReader().readText()
-        val json = JSONObject(body)
-        val tag  = json.optString("tag_name", "")
-        val assets = json.optJSONArray("assets")
-        var apkUrl: String? = null
-        if (assets != null) {
-            for (i in 0 until assets.length()) {
-                val asset = assets.getJSONObject(i)
-                if (asset.optString("name", "").endsWith(".apk", ignoreCase = true)) {
-                    apkUrl = asset.optString("browser_download_url")
-                    break
-                }
-            }
-        }
-        ReleaseInfo(tagName = tag.trimStart('v', 'V'), apkUrl = apkUrl)
-    } catch (_: Exception) { null }
-}
+suspend fun fetchLatestRelease(apiUrl: String): ReleaseInfo? = null
 
 fun isNewerVersion(latest: String, current: String): Boolean {
     fun parts(v: String) = v.split(".").mapNotNull { it.toIntOrNull() }
@@ -93,25 +67,7 @@ fun clearDownloadedApk(context: Context) {
     runCatching { getApkDestinationFile().delete() }
 }
 
-fun enqueueApkDownload(context: Context, apkUrl: String): Long? {
-    return try {
-        val file = getApkDestinationFile()
-        // Delete only if it exists (version check is done by caller before reaching here)
-        if (file.exists()) file.delete()
-
-        val request = DownloadManager.Request(Uri.parse(apkUrl)).apply {
-            setTitle("Ever Call Recorder Update")
-            setDescription("Downloading latest version…")
-            setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, APK_FILE_NAME)
-            setAllowedOverMetered(true)
-            setAllowedOverRoaming(true)
-        }
-
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        dm.enqueue(request)
-    } catch (_: Exception) { null }
-}
+fun enqueueApkDownload(context: Context, apkUrl: String): Long? = null
 
 fun installApkAndScheduleDelete(context: Context, file: File) {
     try {

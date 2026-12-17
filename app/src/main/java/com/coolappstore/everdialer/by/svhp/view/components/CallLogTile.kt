@@ -635,14 +635,6 @@ fun CallLogTile(
                     }
                 }
                 "add_to_contacts" -> showAddContactChoiceDialog = true
-                "share", "share_contact" -> {
-                    val shareText = if (isContact) "${displayName}: ${log.number}" else log.number
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                    }
-                    context.startActivity(Intent.createChooser(intent, "Share"))
-                }
                 "call_chat_via" -> showCallChatViaPicker = true
                 "fake_call" -> showFakeCallSheet = true
                 "toggle_favorite" -> matchedContact?.let { contactsVM.toggleFavorite(it) }
@@ -916,7 +908,7 @@ internal fun CallLogContextMenuDropdown(
 
     val defaultCallLogOrder = listOf(
         "select", "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts",
-        "share", "call_chat_via", "send_text", "search_truecaller", "move_contact", "toggle_favorite",
+        "call_chat_via", "send_text", "search_truecaller", "move_contact", "toggle_favorite",
         "block_number", "fake_call", "delete_call_log"
     )
     val callLogContextMenuKeys = remember(settingsVer, isContact, matchedContact, fakeCallInContextMenu, hasAnySocialApp, hasTruecaller) {
@@ -926,6 +918,7 @@ internal fun CallLogContextMenuDropdown(
             defaultCallLogOrder
         ).filter { key ->
             when (key) {
+                "share", "share_contact" -> false
                 "view_contact"      -> isContact
                 "edit_contact"      -> isContact
                 "add_to_contacts"   -> !isContact
@@ -946,7 +939,7 @@ internal fun CallLogContextMenuDropdown(
     ) {
         fun groupOf(key: String) = when (key) {
             "select" -> 0
-            "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts", "share", "call_chat_via", "send_text", "search_truecaller" -> 1
+            "call_back", "view_contact", "edit_contact", "copy_number", "add_to_contacts", "call_chat_via", "send_text", "search_truecaller" -> 1
             "move_contact", "toggle_favorite", "block_number", "fake_call" -> 2
             "delete_call_log" -> 3
             else -> 1
@@ -1096,25 +1089,6 @@ internal fun CallLogContextMenuDropdown(
                         )
                     }
                 }
-                "share" -> RivoDropdownMenuItem(
-                    text = if (isContact) "Share contact" else "Share",
-                    icon = Icons.Default.Share,
-                    iconTint = Color(0xFFFF9800),
-                    onClick = {
-                        onDismiss()
-                        val primaryNum = log.contactId?.let { prefs.getContactDefaultNumber(it) } ?: log.number
-                        val shareText = if (isContact && displayName.isNotBlank() && displayName != log.number) {
-                            "$displayName\n$primaryNum"
-                        } else {
-                            primaryNum
-                        }
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(intent, "Share contact"))
-                    }
-                )
                 "call_chat_via" -> {
                     if (hasAnySocialApp) {
                         RivoDropdownMenuItem(

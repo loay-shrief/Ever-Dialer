@@ -21,10 +21,20 @@ android {
 
     signingConfigs {
         release {
-            storeFile = file("keystore.jks")
-            storePassword = "12345678"
-            keyAlias = "key0"
-            keyPassword = "12345678"
+            // CI supplies its own keystore through the environment; local builds fall back to
+            // the keystore checked in next to this file.
+            def ciKeystore = System.getenv("ED_KEYSTORE_PATH")
+            if (ciKeystore != null && !ciKeystore.isEmpty()) {
+                storeFile = file(ciKeystore)
+                storePassword = System.getenv("ED_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ED_KEY_ALIAS")
+                keyPassword = System.getenv("ED_KEY_PASSWORD")
+            } else {
+                storeFile = file("keystore.jks")
+                storePassword = "12345678"
+                keyAlias = "key0"
+                keyPassword = "12345678"
+            }
             enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true

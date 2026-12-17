@@ -410,8 +410,8 @@ fun ContactDetailsScreen(
         com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.resolvedKeys(
             prefs,
             com.coolappstore.everdialer.by.svhp.controller.util.ContextMenuPrefs.SECTION_CONTACTS,
-            listOf("select", "view_contact", "edit_contact", "copy_number", "share_contact", "move_contact", "toggle_favorite", "fake_call", "delete_contact")
-        ).filter { it in setOf("copy_number", "share_contact", "move_contact", "delete_contact") }
+            listOf("select", "view_contact", "edit_contact", "copy_number", "move_contact", "toggle_favorite", "fake_call", "delete_contact")
+        ).filter { it in setOf("copy_number", "move_contact", "delete_contact") }
     }
 
     val contactLogs = remember(contact, phoneNumber, allLogs) {
@@ -1820,24 +1820,6 @@ fun ContactDetailsScreen(
                                                 originalNumberValue = numToEdit
                                             }
                                         )
-                                        RivoDropdownMenuItem(
-                                            text = "Share",
-                                            icon = Icons.Default.Share,
-                                            iconTint = Color(0xFFFF9800),
-                                            onClick = {
-                                                selectedNumberForMenu = null
-                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown") {
-                                                    "$displayName\n$menuNum"
-                                                } else {
-                                                    menuNum
-                                                }
-                                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                                    type = "text/plain"
-                                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                                }
-                                                context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
-                                            }
-                                        )
                                         if (contact != null) {
                                             HorizontalDivider(
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
@@ -1943,24 +1925,6 @@ fun ContactDetailsScreen(
                                                 originalEmailValue = emailToEdit
                                             }
                                         )
-                                        RivoDropdownMenuItem(
-                                            text = "Share",
-                                            icon = Icons.Default.Share,
-                                            iconTint = Color(0xFFFF9800),
-                                            onClick = {
-                                                selectedEmailForMenu = null
-                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown") {
-                                                    "$displayName\n$menuEmail"
-                                                } else {
-                                                    menuEmail
-                                                }
-                                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                                    type = "text/plain"
-                                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                                }
-                                                context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
-                                            }
-                                        )
                                     }
 
                                     RivoDropdownMenu(
@@ -2013,24 +1977,6 @@ fun ContactDetailsScreen(
                                                 selectedAddressForMenu = null
                                                 editingAddressValue = addressToEdit
                                                 originalAddressValue = addressToEdit
-                                            }
-                                        )
-                                        RivoDropdownMenuItem(
-                                            text = "Share",
-                                            icon = Icons.Default.Share,
-                                            iconTint = Color(0xFFFF9800),
-                                            onClick = {
-                                                selectedAddressForMenu = null
-                                                val shareText = if (contact != null && displayName.isNotBlank() && displayName != "Unknown") {
-                                                    "$displayName\n$menuAddress"
-                                                } else {
-                                                    menuAddress
-                                                }
-                                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                                    type = "text/plain"
-                                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                                }
-                                                context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
                                             }
                                         )
                                     }
@@ -2250,22 +2196,6 @@ fun ContactDetailsScreen(
                                                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                                             clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Phone number", number))
                                                             android.widget.Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), android.widget.Toast.LENGTH_SHORT).show()
-                                                        }
-                                                    )
-                                                    "share_contact" -> RivoExpressiveButton(
-                                                        icon = Icons.Default.Share,
-                                                        label = "Share",
-                                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                        contentColor = MaterialTheme.colorScheme.onSurface,
-                                                        size = 52.dp,
-                                                        iconSize = 20.dp,
-                                                        onClick = {
-                                                            val numbersToShare = if (contactPhoneNumbers.isNotEmpty()) contactPhoneNumbers else contact.phoneNumbers
-                                                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                                                type = "text/plain"
-                                                                putExtra(Intent.EXTRA_TEXT, "$displayName\n${numbersToShare.joinToString(", ")}")
-                                                            }
-                                                            context.startActivity(Intent.createChooser(shareIntent, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Share contact")))
                                                         }
                                                     )
                                                     "move_contact" -> RivoExpressiveButton(

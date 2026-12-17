@@ -671,14 +671,6 @@ private fun FavoriteContactCard(
                     Toast.makeText(context, com.coolappstore.everdialer.by.svhp.controller.util.AppStrings.t("Number copied"), Toast.LENGTH_SHORT).show()
                 }
             }
-            "share", "share_contact" -> {
-                val shareText = if (numToCall.isNotBlank()) "${contact.name}: $numToCall" else contact.name
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, shareText)
-                }
-                context.startActivity(Intent.createChooser(intent, "Share contact"))
-            }
             "toggle_favorite" -> contactsVM.toggleFavorite(contact)
             "block_contact" -> {
                 val num = contact.phoneNumbers.firstOrNull()

@@ -51,20 +51,7 @@ private fun parseReleaseJson(json: JSONObject): ReleaseInfo {
     )
 }
 
-suspend fun fetchLatestRelease(apiUrl: String): ReleaseInfo? = withContext(Dispatchers.IO) {
-    try {
-        val connection = URL(apiUrl).openConnection() as HttpURLConnection
-        connection.apply {
-            requestMethod = "GET"
-            setRequestProperty("Accept", "application/vnd.github+json")
-            connectTimeout = 10_000
-            readTimeout = 10_000
-        }
-        if (connection.responseCode != 200) return@withContext null
-        val body = connection.inputStream.bufferedReader().readText()
-        parseReleaseJson(JSONObject(body))
-    } catch (_: Exception) { null }
-}
+suspend fun fetchLatestRelease(apiUrl: String): ReleaseInfo? = null
 
 /**
  * Fetches the currently published app version from the Google Play Store web listing.
@@ -73,72 +60,14 @@ suspend fun fetchLatestRelease(apiUrl: String): ReleaseInfo? = withContext(Dispa
  */
 suspend fun fetchPlayStoreLatestRelease(
     playStoreUrl: String = PLAYSTORE_APP_DETAILS_URL
-): ReleaseInfo? = withContext(Dispatchers.IO) {
-    try {
-        val separator = if ("?" in playStoreUrl) "&" else "?"
-        val queryUrl = "$playStoreUrl${separator}hl=en&gl=US"
-        val connection = URL(queryUrl).openConnection() as HttpURLConnection
-        connection.apply {
-            requestMethod = "GET"
-            setRequestProperty(
-                "User-Agent",
-                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-            )
-            setRequestProperty("Accept-Language", "en-US,en;q=0.9")
-            connectTimeout = 10_000
-            readTimeout = 10_000
-        }
-        if (connection.responseCode != 200) return@withContext null
-        val html = connection.inputStream.bufferedReader().readText()
-
-        val version = Regex(""""141":\[\[\["(\d+(?:\.\d+)+)"\]\]""")
-            .find(html)?.groupValues?.getOrNull(1)
-            ?: Regex("""\[\[\["(\d+\.\d+(?:\.\d+)+)"\]\],\[\[\[\d+\]\]""")
-                .find(html)?.groupValues?.getOrNull(1)
-            ?: Regex("""Current Version.*?(\d+\.\d+(?:\.\d+)+)""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-                .find(html)?.groupValues?.getOrNull(1)
-            ?: return@withContext null
-
-        val publishedAt = Regex(""""146":\[\["([^"]+)"""")
-            .find(html)?.groupValues?.getOrNull(1)
-
-        ReleaseInfo(
-            tagName = version.trimStart('v', 'V'),
-            apkUrl = null,
-            releaseNotes = null,
-            publishedAt = publishedAt
-        )
-    } catch (_: Exception) {
-        null
-    }
-}
+): ReleaseInfo? = null
 
 /**
  * Fetches the release whose tag matches [version] (with or without a leading "v")
  * from the repo's full releases list. Used to show release notes for the
  * currently-installed version, so the user can compare it against the latest.
  */
-suspend fun fetchReleaseForVersion(apiListUrl: String, version: String): ReleaseInfo? = withContext(Dispatchers.IO) {
-    try {
-        val connection = URL(apiListUrl).openConnection() as HttpURLConnection
-        connection.apply {
-            requestMethod = "GET"
-            setRequestProperty("Accept", "application/vnd.github+json")
-            connectTimeout = 10_000
-            readTimeout = 10_000
-        }
-        if (connection.responseCode != 200) return@withContext null
-        val body = connection.inputStream.bufferedReader().readText()
-        val array = org.json.JSONArray(body)
-        val target = version.trimStart('v', 'V')
-        for (i in 0 until array.length()) {
-            val obj = array.getJSONObject(i)
-            val tag = obj.optString("tag_name", "").trimStart('v', 'V')
-            if (tag == target) return@withContext parseReleaseJson(obj)
-        }
-        null
-    } catch (_: Exception) { null }
-}
+suspend fun fetchReleaseForVersion(apiListUrl: String, version: String): ReleaseInfo? = null
 
 fun isNewerVersion(latest: String, current: String): Boolean {
     fun parts(v: String) = v.split(".").mapNotNull { it.toIntOrNull() }
@@ -162,25 +91,7 @@ fun getApkDestinationFile(): File =
  * Returns the DownloadManager download ID, or null on failure.
  * Progress should be polled via DownloadManager.Query from the caller.
  */
-fun enqueueApkDownload(context: Context, apkUrl: String): Long? {
-    return try {
-        val file = getApkDestinationFile()
-        if (file.exists()) file.delete()
-
-        val request = DownloadManager.Request(Uri.parse(apkUrl)).apply {
-            setTitle("Ever Dialer Update")
-            setDescription("Downloading latest version…")
-            // Show during download only — no "completed" notification (we launch installer directly)
-            setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, APK_FILE_NAME)
-            setAllowedOverMetered(true)
-            setAllowedOverRoaming(true)
-        }
-
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        dm.enqueue(request)
-    } catch (_: Exception) { null }
-}
+fun enqueueApkDownload(context: Context, apkUrl: String): Long? = null
 
 /**
  * Trigger the PackageInstaller UI immediately and delete the APK only on a successful install.

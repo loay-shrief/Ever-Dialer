@@ -3073,22 +3073,6 @@ private fun FloatingChatOverlay(
                                         "delete" -> Unit // handled below Share divider
                                     }
                                 }
-                                RivoDropdownMenuItem(
-                                    text = "Share",
-                                    icon = Icons.Default.Share,
-                                    iconTint = Color(0xFF2196F3),
-                                    onClick = {
-                                        activeMenuMessage = null
-                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                            putExtra(Intent.EXTRA_TEXT, menuMsg.body)
-                                            type = "text/plain"
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        }
-                                        context.startActivity(Intent.createChooser(sendIntent, "Share Message").apply {
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        })
-                                    }
-                                )
                                 if ("delete" in visibleMsgKeys) {
                                     HorizontalDivider(
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),

@@ -449,14 +449,6 @@ fun FastCallLogRow(
                 }
             }
             "add_to_contacts" -> onShowAddContactChoiceDialog(log)
-            "share", "share_contact" -> {
-                val shareText = if (row.isContact) "${row.displayName}: ${log.number}" else log.number
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, shareText)
-                }
-                context.startActivity(Intent.createChooser(intent, "Share"))
-            }
             "call_chat_via" -> onShowCallChatViaPicker(row)
             "fake_call" -> onShowFakeCallSheet(log)
             "toggle_favorite" -> row.matchedContact?.let { contactsVM.toggleFavorite(it) }
